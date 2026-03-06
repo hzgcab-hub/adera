@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Process Payment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Complete Your Payment</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Booking Summary</h5>
+                        <p><strong>Caregiver:</strong> {{ booking.caregiver.user.get_full_name }}</p>
+                        <p><strong>Date:</strong> {{ booking.service_date }}</p>
+                        <p><strong>Time:</strong> {{ booking.start_time }} - {{ booking.end_time }}</p>
+                        <p><strong>Duration:</strong> {{ booking.total_hours }} hours</p>
+                        <hr>
+                        <p><strong>Hourly Rate:</strong> {{ booking.hourly_rate }} ETB</p>
+                        <p><strong>Subtotal:</strong> {{ booking.subtotal }} ETB</p>
+                        <p><strong>Service Fee:</strong> {{ booking.service_fee }} ETB</p>
+                        <h5 class="text-primary">Total: {{ booking.total_amount }} ETB</h5>
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Select Payment Method</label>
+                            
+                            <div class="card mb-2">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="chapa" value="chapa" checked>
+                                        <label class="form-check-label fw-bold" for="chapa">
+                                            <i class="fas fa-credit-card text-primary"></i> Chapa
+                                        </label>
+                                        <small class="text-muted d-block mt-1">Pay with: Visa, Mastercard, Telebirr, CBE Birr</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mb-2">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="telebirr" value="telebirr" disabled>
+                                        <label class="form-check-label fw-bold text-muted" for="telebirr">
+                                            <i class="fas fa-mobile-alt text-success"></i> Telebirr (Coming Soon)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mb-2">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash">
+                                        <label class="form-check-label fw-bold" for="cash">
+                                            <i class="fas fa-money-bill text-warning"></i> Cash on Service
+                                        </label>
+                                        <small class="text-muted d-block mt-1">Pay in cash when the caregiver arrives</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-lock"></i> Pay {{ booking.total_amount }} ETB
+                            </button>
+                            <a href="{% url 'bookings:detail' booking.id %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

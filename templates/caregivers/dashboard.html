@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Caregiver Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Caregiver Dashboard</h1>
+    
+    {% if profile %}
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">My Profile</h5>
+                        <p class="card-text">Rate: {{ profile.hourly_rate }} ETB/hr</p>
+                        <a href="{% url 'caregivers:edit' %}" class="btn btn-light">Edit Profile</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Recent Bookings</h5>
+                        <p class="card-text">{{ recent_bookings.count }} bookings</p>
+                        <a href="{% url 'bookings:list' %}" class="btn btn-light">View All</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if recent_bookings %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Recent Bookings</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Parent</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>{{ booking.booking_date|date:"M d, Y" }}</td>
+                            <td>{{ booking.parent.get_full_name }}</td>
+                            <td><span class="badge bg-info">{{ booking.status }}</span></td>
+                            <td><a href="#" class="btn btn-sm btn-outline-primary">View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+        
+    {% else %}
+        <div class="alert alert-info mt-4">
+            <h4 class="alert-heading">You don't have a caregiver profile yet!</h4>
+            <p>Create your profile to start accepting bookings.</p>
+            <hr>
+            <a href="{% url 'caregivers:create' %}" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Create Caregiver Profile
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

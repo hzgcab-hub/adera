@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'bookings:list' %}">My Bookings</a></li>
+                    <li class="breadcrumb-item active">Booking #{{ booking.id }}</li>
+                </ol>
+            </nav>
+            
+            <div class="card">
+                <div class="card-header {% if booking.status == 'pending' %}bg-warning{% elif booking.status == 'confirmed' %}bg-success{% elif booking.status == 'completed' %}bg-info{% elif booking.status == 'cancelled' %}bg-danger{% endif %} text-white">
+                    <h4 class="mb-0">Booking Status: {{ booking.get_status_display }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Booking Details</h5>
+                            <table class="table">
+                                <tr>
+                                    <th>Booking ID:</th>
+                                    <td>#{{ booking.id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Booked On:</th>
+                                    <td>{{ booking.booking_date|date:"F d, Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Service Date:</th>
+                                    <td>{{ booking.service_date|date:"F d, Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Time:</th>
+                                    <td>{{ booking.start_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Duration:</th>
+                                    <td>{{ booking.total_hours }} hours</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Payment Details</h5>
+                            <table class="table">
+                                <tr>
+                                    <th>Hourly Rate:</th>
+                                    <td>{{ booking.hourly_rate }} ETB</td>
+                                </tr>
+                                <tr>
+                                    <th>Subtotal:</th>
+                                    <td>{{ booking.subtotal }} ETB</td>
+                                </tr>
+                                <tr>
+                                    <th>Service Fee:</th>
+                                    <td>{{ booking.service_fee }} ETB</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-primary">Total:</th>
+                                    <td class="text-primary fw-bold">{{ booking.total_amount }} ETB</td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Status:</th>
+                                    <td><span class="badge {% if booking.payment_status == 'paid' %}bg-success{% else %}bg-warning{% endif %}">{{ booking.get_payment_status_display }}</span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <h5>Children Details</h5>
+                            <p><strong>Number of Children:</strong> {{ booking.number_of_children }}</p>
+                            <p><strong>Ages:</strong> {{ booking.children_ages }}</p>
+                            {% if booking.special_needs %}
+                                <p><strong>Special Needs:</strong> {{ booking.special_needs }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Location</h5>
+                            <p>{{ booking.location_address }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        {% if booking.status == 'pending' %}
+                            <a href="{% url 'payments:process' booking.id %}" class="btn btn-success">Complete Payment</a>
+                            <a href="{% url 'bookings:cancel' booking.id %}" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this booking?')">Cancel Booking</a>
+                        {% elif booking.status == 'confirmed' %}
+                            <a href="{% url 'bookings:track' booking.id %}" class="btn btn-primary">Track Booking</a>
+                        {% endif %}
+                        <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary">Back to Bookings</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

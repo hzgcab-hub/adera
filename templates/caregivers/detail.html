@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ caregiver.user.get_full_name }} - Caregiver Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Profile Header -->
+        <div class="col-12 mb-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'caregivers:list' %}">Caregivers</a></li>
+                    <li class="breadcrumb-item active">{{ caregiver.user.get_full_name }}</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <!-- Main Profile -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            {% if caregiver.user.profile_picture %}
+                                <img src="{{ caregiver.user.profile_picture.url }}" 
+                                     class="profile-pic mb-3" alt="{{ caregiver.user.get_full_name }}">
+                            {% else %}
+                                <div class="profile-pic bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3">
+                                    <i class="fas fa-user fa-4x"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <h4>{{ caregiver.user.get_full_name }}</h4>
+                            <p class="text-muted">
+                                <i class="fas fa-map-marker-alt"></i> {{ caregiver.user.city }}
+                            </p>
+                            
+                            <div class="rating mb-2">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= caregiver.average_rating|floatformat:"0" %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star text-warning"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="text-muted">({{ caregiver.review_count }} reviews)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <h5>About Me</h5>
+                            <p>{{ caregiver.bio }}</p>
+                            
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <h6><i class="fas fa-briefcase"></i> Experience</h6>
+                                    <p>{{ caregiver.years_experience }} years ({{ caregiver.get_experience_level_display }})</p>
+                                </div>
+                                <div class="col-6">
+                                    <h6><i class="fas fa-graduation-cap"></i> Education</h6>
+                                    <p>{{ caregiver.get_education_display }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <h6><i class="fas fa-users"></i> Max Children</h6>
+                                    <p>{{ caregiver.max_children }}</p>
+                                </div>
+                                <div class="col-6">
+                                    <h6><i class="fas fa-child"></i> Age Groups</h6>
+                                    <p>{{ caregiver.age_groups }}</p>
+                                </div>
+                            </div>
+                            
+                            {% if caregiver.certifications %}
+                            <div class="mt-3">
+                                <h6><i class="fas fa-certificate"></i> Certifications</h6>
+                                <p>{{ caregiver.certifications }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="mt-3">
+                                <h6><i class="fas fa-clock"></i> Availability</h6>
+                                <p>Weekdays: {{ caregiver.available_weekdays }}</p>
+                                <p>Weekends: {% if caregiver.available_weekends %}Yes{% else %}No{% endif %}</p>
+                                <p>Overnight: {% if caregiver.available_overnight %}Yes{% else %}No{% endif %}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Services Offered -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Services Offered</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ caregiver.services_offered|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Booking Card -->
+            <div class="card mb-4 sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Book Now</h5>
+                </div>
+                <div class="card-body">
+                    <h3 class="text-primary text-center mb-3">{{ caregiver.hourly_rate }} ETB <small class="text-muted">/hour</small></h3>
+                    
+                    {% if user.is_authenticated and user.user_type == 'parent' %}
+                        <a href="{% url 'bookings:create' %}?caregiver={{ caregiver.id }}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-calendar-check"></i> Book This Caregiver
+                        </a>
+                    {% elif not user.is_authenticated %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-sign-in-alt"></i> Login to Book
+                        </a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-user-plus"></i> Register to Book
+                        </a>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="verification-badges">
+                        <h6>Verification Status</h6>
+                        <p>
+                            {% if caregiver.id_verified %}
+                                <span class="badge bg-success"><i class="fas fa-check"></i> ID Verified</span>
+                            {% endif %}
+                            {% if caregiver.background_check_passed %}
+                                <span class="badge bg-success"><i class="fas fa-check"></i> Background Check</span>
+                            {% endif %}
+                            {% if caregiver.training_completed %}
+                                <span class="badge bg-success"><i class="fas fa-check"></i> Training Completed</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

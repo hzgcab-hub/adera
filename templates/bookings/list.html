@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">My Bookings</h1>
+    
+    {% if bookings %}
+        <div class="row">
+            {% for booking in bookings %}
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="badge {% if booking.status == 'pending' %}bg-warning{% elif booking.status == 'confirmed' %}bg-success{% elif booking.status == 'completed' %}bg-info{% elif booking.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                            {{ booking.get_status_display }}
+                        </span>
+                        <span class="float-end">{{ booking.booking_date|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            {% if user.user_type == 'parent' %}
+                                Caregiver: {{ booking.caregiver.user.get_full_name }}
+                            {% else %}
+                                Parent: {{ booking.parent.get_full_name }}
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            <strong>Date:</strong> {{ booking.service_date|date:"F d, Y" }}<br>
+                            <strong>Time:</strong> {{ booking.start_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}<br>
+                            <strong>Total:</strong> {{ booking.total_amount }} ETB
+                        </p>
+                        <a href="{% url 'bookings:detail' booking.id %}" class="btn btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No bookings found.
+            {% if user.user_type == 'parent' %}
+                <a href="{% url 'caregivers:list' %}" class="alert-link">Find a caregiver</a> to get started!
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

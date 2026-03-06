@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Payment Successful!</h4>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle text-success fa-5x mb-3"></i>
+                    <h3>Thank You!</h3>
+                    <p class="lead">Your payment has been processed successfully.</p>
+                    
+                    <div class="alert alert-info mt-3">
+                        <p><strong>Booking #{{ booking.id }}</strong></p>
+                        <p>Caregiver: {{ booking.caregiver.user.get_full_name }}</p>
+                        <p>Date: {{ booking.service_date }}</p>
+                        <p>Total: {{ booking.total_amount }} ETB</p>
+                    </div>
+                    
+                    <hr>
+                    <a href="{% url 'bookings:detail' booking.id %}" class="btn btn-primary">View Booking Details</a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">Go Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
